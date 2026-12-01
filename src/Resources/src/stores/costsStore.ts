@@ -159,7 +159,7 @@ export function useCosts() {
                     : 'Error on sending settlement';
         } else if (typeof response.value === 'number') {
             CostsState.error = '';
-            CostsState.users[userid].costs['total'] += response.value;
+            await fetchCosts();
             sendFlashMessage({
                 type: FlashMessageType.INFO,
                 message: 'costs.cashPayment',

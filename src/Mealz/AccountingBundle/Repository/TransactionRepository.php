@@ -125,6 +125,25 @@ final class TransactionRepository extends BaseRepository implements TransactionR
     }
 
     /**
+     * @return list<array{id: int, username: string, firstName: string, name: string, hidden: bool, yearMonth: string, amount: string}>
+     */
+    #[Override]
+    public function findUserTransactionTotalsByMonth(): array
+    {
+        return $this->createQueryBuilder('t')
+            ->select('p.id, p.username, p.firstName, p.name, p.hidden, SUBSTRING(t.date, 1, 7) AS yearMonth, SUM(t.amount) AS amount')
+            ->join('t.profile', 'p')
+            ->groupBy('p.id')
+            ->addGroupBy('p.username')
+            ->addGroupBy('p.firstName')
+            ->addGroupBy('p.name')
+            ->addGroupBy('p.hidden')
+            ->addGroupBy('yearMonth')
+            ->getQuery()
+            ->getArrayResult();
+    }
+
+    /**
      * Returns all transactions that were made between the given dates.
      *
      * @param DateTime $minDate Start Date

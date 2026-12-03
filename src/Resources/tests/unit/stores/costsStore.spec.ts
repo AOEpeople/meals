@@ -1,9 +1,10 @@
-import { useCosts } from '@/stores/costsStore';
+import { useCosts, type ICosts } from '@/stores/costsStore';
 import { ref } from 'vue';
 import Costs from '../fixtures/getCosts.json';
 import { vi, describe, beforeAll, afterAll, it, expect } from 'vitest';
 
 const PAYMENT_AMOUNT = 100;
+let costsResponse: ICosts = structuredClone(Costs);
 
 const asyncFunc: () => Promise<void> = async () => {
     new Promise((resolve) => resolve(undefined));
@@ -12,7 +13,7 @@ const asyncFunc: () => Promise<void> = async () => {
 const getMockedResponses = (method: string, url: string) => {
     if (/api\/costs$/.test(url) && method === 'GET') {
         return {
-            response: ref(Costs),
+            response: ref(costsResponse),
             request: asyncFunc,
             error: ref(false)
         };
@@ -78,12 +79,22 @@ describe('Test CostsStore', () => {
         expect(CostsState.users[userKey].hidden).toBeTruthy();
     });
 
-    it('should send a cash payment and update the state', async () => {
+    it('should reload monthly balances after a cash payment', async () => {
         const userKey = Number(Object.keys(CostsState.users)[0]);
-        const user = CostsState.users[userKey];
-        const oldBalance = user.costs['total'];
+        const oldCosts = { ...CostsState.users[userKey].costs };
+        const currentMonth = Object.keys(CostsState.columnNames).slice(-1)[0];
+        costsResponse = JSON.parse(JSON.stringify(CostsState));
+        const expectedUser = costsResponse.users[userKey];
+        expectedUser.costs.total += PAYMENT_AMOUNT;
+        expectedUser.costs[currentMonth] += PAYMENT_AMOUNT;
+
         await sendCashPayment(userKey, PAYMENT_AMOUNT);
-        expect(user.costs['total']).toEqual(oldBalance + PAYMENT_AMOUNT);
+
+        expect(CostsState.users[userKey].costs).toEqual({
+            ...oldCosts,
+            [currentMonth]: oldCosts[currentMonth] + PAYMENT_AMOUNT,
+            total: oldCosts.total + PAYMENT_AMOUNT
+        });
     });
 
     it('should return 3 month strings and a date string', () => {

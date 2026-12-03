@@ -59,26 +59,38 @@ final class CostSheetController extends BaseController
         $columnNames['total'] = 'total';
 
         // create table rows
-        foreach ($users as $userid => &$user) {
+        foreach ($users as &$user) {
             $userCosts = array_fill_keys(array_keys($columnNames), '0');
             foreach ($user['costs'] as $cost) {
-                $monthCosts = $this->getRemainingCosts($cost['costs'], $transactionsPerUser[$userid]['amount']);
-                if ($cost['timestamp'] < $earlierTimestamp) {
-                    $userCosts['earlier'] = bcadd($userCosts['earlier'], $monthCosts, 4);
-                } else {
-                    $userCosts[$cost['timestamp']] = $monthCosts;
-                }
-                $userCosts['total'] = bcadd($userCosts['total'], $monthCosts, 4);
+                $userCosts = $this->addMonthlyAmount($userCosts, $cost['timestamp'], bcsub('0', $cost['costs'], 4), $earlierTimestamp);
             }
-            if ($transactionsPerUser[$userid]['amount'] > 0) {
-                $userCosts['total'] = $transactionsPerUser[$userid]['amount'];
+            $user['costs'] = $userCosts;
+        }
+        unset($user);
+        foreach ($transactions as $transaction) {
+            $userid = $transaction['id'] ?? '';
+            if (!isset($users[$userid])) {
+                $users[$userid] = [
+                    'id' => $userid,
+                    'username' => $transaction['username'],
+                    'name' => $transaction['name'],
+                    'firstName' => $transaction['firstName'],
+                    'hidden' => $transaction['hidden'],
+                    'costs' => array_fill_keys(array_keys($columnNames), '0'),
+                ];
             }
-            $user['costs'] = array_map(
-                fn ($cost) => (float) $cost,
-                $userCosts
-            );
+
+            $timestamp = (new DateTime($transaction['yearMonth'] . '-01 00:00'))->getTimestamp();
+            $users[$userid]['costs'] = $this->addMonthlyAmount($users[$userid]['costs'], $timestamp, $transaction['amount'], $earlierTimestamp);
         }
 
+        foreach ($users as &$user) {
+            $user['costs'] = array_map(
+                fn ($cost) => (float) $cost,
+                $user['costs']
+            );
+        }
+        unset($user);
         $users = $this->costSheetService->mergeDoubleUserTransactions($users);
 
         $users = $this->costSheetService->sortUsersByName($users, $request->getLocale());
@@ -92,21 +104,13 @@ final class CostSheetController extends BaseController
         ]);
     }
 
-    private function getRemainingCosts(string $costs, ?string &$transactions): string
+    private function addMonthlyAmount(array $costs, int $timestamp, string $amount, int $earlierTimestamp): array
     {
-        if (null !== $transactions) {
-            $result = (float) bcsub($costs, $transactions, 4);
-        } else {
-            $result = (float) $costs;
-        }
+        $column = $timestamp < $earlierTimestamp ? 'earlier' : $timestamp;
+        $costs[$column] = bcadd($costs[$column] ?? '0', $amount, 4);
+        $costs['total'] = bcadd($costs['total'], $amount, 4);
 
-        if ($result < 0) {
-            $transactions = strval(abs($result));
-        } else {
-            $transactions = '0';
-        }
-
-        return ($result < 0) ? '0' : strval($result * -1);
+        return $costs;
     }
 
     #[IsGranted('ROLE_KITCHEN_STAFF')]

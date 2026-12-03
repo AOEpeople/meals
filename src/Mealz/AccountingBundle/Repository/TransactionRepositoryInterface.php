@@ -46,6 +46,11 @@ interface TransactionRepositoryInterface extends ObjectRepository
     ): array;
 
     /**
+     * @return list<array{id: int, username: string, firstName: string, name: string, hidden: bool, yearMonth: string, amount: string}>
+     */
+    public function findUserTransactionTotalsByMonth(): array;
+
+    /**
      * Get all transactions that were made between the given dates.
      *
      * @param DateTime $minDate Start Date

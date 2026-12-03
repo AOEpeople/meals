@@ -14,9 +14,16 @@ describe('Test Cost View', () => {
     it('should visit /costs and filter for a user and hide it', () => {
         cy.get('span > a').contains('Kosten').click({ force: true });
 
-        cy.wait('@getCosts');
+        cy.wait('@getCosts').its('response.body.users').then((users) => {
+            cy.wrap(Object.keys(users).length).as('allUserCount', { type: 'static' });
+        });
 
         cy.get('h2').contains('Liste der Kosten');
+
+        cy.get('[data-cy="costsTable"] tbody tr')
+            .should('have.length.greaterThan', 1)
+            .its('length')
+            .as('visibleUserCount', { type: 'static' });
 
         cy.get('input[placeholder="Benutzer filtern"]').type('Admin');
 
@@ -45,13 +52,19 @@ describe('Test Cost View', () => {
         cy.contains('Meals, Admin')
             .should('not.exist');
 
-        cy.get('input').first().clear();
+        cy.get('input[placeholder="Benutzer filtern"]').clear();
 
-        cy.get('tr:visible').should('have.length', 21);
+        cy.get<number>('@visibleUserCount').then((count) => {
+            cy.get('[data-cy="costsTable"] tbody tr').should('have.length', count - 1);
+        });
+        cy.get('[data-cy="costsTable"]').should('not.contain', 'Meals, Admin');
 
         cy.get('label').contains('Ausgeblendete Benutzer anzeigen').click();
 
-        cy.get('tr:visible').should('have.length', 22);
+        cy.get<number>('@allUserCount').then((count) => {
+            cy.get('[data-cy="costsTable"] tbody tr').should('have.length', count);
+        });
+        cy.contains('[data-cy="costsTable"] tbody tr', 'Meals, Admin').should('be.visible');
     });
 
     it('should be able to settle an account', () => {

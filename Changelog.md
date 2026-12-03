@@ -1,5 +1,25 @@
 # Changelog
 
+## Version v3.6.0 (2026-12-03)
+
+### Features
+
+- **costs:** display balance per month (9bad3e9c)
+- **costs:** add sorting after lastname, firstname, id (26752cd2)
+
+### Tests
+
+- **costs:** change test for hiding user Meals, Admin (575b985f)
+
+### Ops and CI/CD
+
+- **deps:** bump cross-spawn from 7.0.6 to 7.1.2 in /tests/e2e (a8f0118a)
+
+### Other
+
+- deps(phpmd): update composer packages (cf419afb)
+- deps(phpmd): update composer packages (76ede28b)
+
 ## Version v3.5.1 (2026-11-19)
 
 ### Ops and CI/CD

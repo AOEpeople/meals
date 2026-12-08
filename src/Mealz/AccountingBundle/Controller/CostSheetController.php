@@ -44,7 +44,7 @@ final class CostSheetController extends BaseController
         TransactionRepositoryInterface $transactionRepo,
         Request $request
     ): JsonResponse {
-        $transactionsPerUser = $transactionRepo->findUserTransactionTotalsForPeriod();
+        $transactions = $transactionRepo->findUserTransactionTotalsByMonth();
         $users = $participantRepo->findCostsGroupedByUserGroupedByMonth();
 
         // create column names

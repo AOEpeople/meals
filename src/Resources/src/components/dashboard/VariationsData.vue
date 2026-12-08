@@ -2,8 +2,7 @@
   <div class="mb-1">
     <span
       class="inline-block break-words text-[12px] font-bold leading-[20px] tracking-[0.5px] text-primary-1 min-[380px]:text-note"
-      >{{ parentTitle }}</span
-    ><br />
+      >{{ parentTitle }}</span><br />
   </div>
   <div
     v-for="(variation, variationID, index) in meal?.variations"

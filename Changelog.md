@@ -1,5 +1,22 @@
 # Changelog
 
+## Version v3.5.2 (2026-12-08)
+
+### Fixes
+
+- fix format linter (c3f7182c)
+- fix merge mistake (05cc8ccc)
+
+### Ops and CI/CD
+
+- **deps:** bump @intlify/core-base and vue-i18n in /src/Resources (1e3a7ca5)
+- **deps:** bump @intlify/core-base and vue-i18n in /src/Resources (80e82819)
+- **deps:** bump dompurify from 3.4.17 to 3.5.1 in /src/Resources (902da5b5)
+
+### Chores and tidying
+
+- update npm packages (9fd7c5df)
+
 ## Version v3.5.1 (2026-11-19)
 
 ### Ops and CI/CD
